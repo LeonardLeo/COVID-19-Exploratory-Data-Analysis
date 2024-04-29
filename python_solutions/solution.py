@@ -11,12 +11,14 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 import seaborn as sns
+import scipy.stats as ss
 import joblib
 from solution_functions import (eda, extracting_data, 
                                 get_data_from_api,
                                 set_value_missing_data,
                                 count_daily_cases,
-                                drop_columns_in_range)
+                                drop_columns_in_range,
+                                categorize_deaths)
 
 # PART 1: Data preparation & pre-processing
 # Q1 
@@ -124,7 +126,10 @@ indicates for the country Turkmenistan for both confirmedcases and confirmeddeat
 "NO DATA". Filling with the mean, median, or mode will be a very horrible technique as the dataset would not
 be well represented. Neither will a backfill or forwardfill be useful as no data exists. Inserting any value
 to replace the missing values will mean we create bias and introduce "lies" about the nature of events that
-occured in Turkmenistan.
+occured in Turkmenistan. It is also worth nothing that Turkmenistan doesn't exist in the data for confirmed
+deaths. Turkmenistan has a stringency index which peaks at 50.930 on the 25th of March, indicating that 
+filling the Turkmenistan row of missing values with ZEROs will be biased as it doesn't work in accordance
+with it's respective stringency index.
 
 DATASET -> StringencyIndex
 APPROACH -> Drop Row (Comoros and Grenada)
@@ -270,7 +275,7 @@ links and resources:
 """
 plt.figure(figsize = (13, 15))
 heatmap = sns.heatmap(data_to_plot.iloc[:, :-1], 
-                      cmap = "Oranges", 
+                      cmap = "YlOrRd", 
                       linewidths = 1, 
                       linecolor = "white",
                       cbar_kws = {"orientation": 'horizontal', 
@@ -278,14 +283,17 @@ heatmap = sns.heatmap(data_to_plot.iloc[:, :-1],
                                   "aspect": 20,
                                   "shrink": 0.75,
                                   "location": "top",
-                                  # "ticks": [0, 10000, 20000, 30000],
-                                  "drawedges": False,
-                                  "label": "New Daily Confirmed Cases"})
+                                  "ticks": [0, 10000, 20000, 30000],
+                                  "drawedges": False})
+
+# Move the xaxis ticks to the top
 heatmap.xaxis.tick_top()
+# Remove labels from x and y axis
 heatmap.set_xlabel('')
 heatmap.set_ylabel('')
 
-x_ticks = [0, 7, 14]
+# Specifying locations for xticks above
+x_ticks = [0, 7, 14] # Using the number of distances for each tick in diagram
 x_tick_labels = data_to_plot.columns[x_ticks]
 
 heatmap.set_xticks(x_ticks)
@@ -300,6 +308,15 @@ heatmap_second_axis.set_yticklabels(data_to_plot.sort_values("Total")["Total"])
 # Adding text to frame - "TOTAL"
 plt.text(22.9, 9.6, 
          "Total", 
+         rotation = 0, 
+         va = "center", 
+         ha = "center",
+         fontweight = 830,
+         fontsize = "xx-large")
+
+# Adding text to frame - "New Daily confirmed cases"
+plt.text(5.3, 11.3, 
+         "New daily confirmed cases", 
          rotation = 0, 
          va = "center", 
          ha = "center",
@@ -342,12 +359,13 @@ References:
     3) https://proclusacademy.com/blog/customize_matplotlib_piechart/
     4) https://stackoverflow.com/questions/52676426/how-to-set-transparency-and-background-colour-for-a-pie-chart-matplotlib
 """
-wp = {'linewidth': 5, 'alpha':0.8}
+wp = {'linewidth': 5, 'alpha':0.8, 'edgecolor': 'white'} # setting parameters for the wedge props
 
 
 plt.figure(figsize = (35, 20))
-
 plt.suptitle("US COVID-19 vs Rest of World", fontsize = 50, fontweight = 550, fontfamily = "serif")
+
+# Analyzing population dynamics
 plt.subplot(1, 3, 1)
 plt.title("Population", fontsize = 30, fontfamily = "sans-serif", c = "grey")
 plt.xlabel(f"{pie_population['Population'][0]:,}\n{pie_population['Population'][1]:,}", 
@@ -370,6 +388,9 @@ texts1[1].set_fontsize(20)
 autotexts1[0].set_fontsize(20)
 autotexts1[1].set_fontsize(20)
 
+
+
+# Analyzing total number of confirmed cases between US and the Rest of World
 plt.subplot(1, 3, 2)
 plt.title("Confirmed Cases", fontsize = 30, fontfamily = "sans-serif", c = "grey")
 plt.xlabel(f"{round(data_pie_confirmedcases['Confirmed Cases'][0]):,}\n{round(data_pie_confirmedcases['Confirmed Cases'][1]):,}", 
@@ -385,13 +406,18 @@ patches2, texts2, autotexts2 = plt.pie(data = data_pie_confirmedcases,
                                         autopct = '%1.1f%%',
                                         wedgeprops = wp)
 # Increase size of texts for confirmed cases
-texts2[0].set_fontsize(20)
-texts2[1].set_fontsize(20)
+texts2[0].set_fontsize(0)
+texts2[1].set_fontsize(0)
 
 # Increase size of autopct value for confirmed cases
-autotexts2[0].set_fontsize(20)
-autotexts2[1].set_fontsize(20)
+autotexts2[0].set_fontsize(30)
+autotexts2[1].set_fontsize(0)
+autotexts2[0].set_color("white")
+autotexts2[0].set_fontweight(650)
 
+
+
+# Analyzing total number of confirmed death cases between US and the Rest of World
 plt.subplot(1, 3, 3)
 plt.title("Deaths", fontsize = 30, fontfamily = "sans-serif", c = "grey")
 plt.xlabel(f"{round(data_pie_confirmeddeaths['Confirmed Deaths'][0]):,}\n{round(data_pie_confirmeddeaths['Confirmed Deaths'][1]):,}", 
@@ -407,12 +433,14 @@ patches3, texts3, autotexts3 = plt.pie(data = data_pie_confirmeddeaths,
                                         autopct = '%1.1f%%',
                                         wedgeprops = wp)
 # Increase size of texts for confirmed deaths
-texts3[0].set_fontsize(20)
-texts3[1].set_fontsize(20)
+texts3[0].set_fontsize(0)
+texts3[1].set_fontsize(0)
 
 # Increase size of autopct value for confirmed deaths
-autotexts3[0].set_fontsize(20)
-autotexts3[1].set_fontsize(20)
+autotexts3[0].set_fontsize(30)
+autotexts3[1].set_fontsize(0)
+autotexts3[0].set_color("white")
+autotexts3[0].set_fontweight(650)
 
 plt.tight_layout()
 plt.show()
@@ -422,6 +450,181 @@ plt.show()
 
 
 # Q6
+# ---> Getting data for the 4th of May, 2020 for confirmed cases, confirmed deaths, and stringency index
+# Confirmed Cases
+data_confirmedcases_4thMay2020 = clean_confirmedcases[["country_name", "04May2020"]].set_index("country_name")
+# Confirmed Deaths
+data_confirmeddeaths_4thMay2020 = clean_confirmeddeaths[["country_name", "04May2020"]].set_index("country_name")
+# Stringency Index
+data_stringencyindex_4thMay2020 = clean_stringencyindex[["country_name", "04May2020"]].set_index("country_name")
 
 
+# Data
+data_for_viz = data_confirmedcases_4thMay2020.join(data_stringencyindex_4thMay2020, 
+                                                    how = "left", 
+                                                    rsuffix = "_StringencyIndex", 
+                                                    lsuffix = "_ConfirmedCases")
 
+data_for_viz = data_for_viz.join(data_confirmeddeaths_4thMay2020, 
+                                 how = "left", 
+                                 rsuffix = "_ConfirmedDeaths")
+
+# Dealing with missing values - Fill values with 0
+null_rows = data_for_viz[data_for_viz.isna().any(axis = 1)]
+null_count = data_for_viz.isna().sum()
+null_total = data_for_viz.isna().sum().sum()
+"""
+Our analysis of stringencyindex and confirmedcases as at the 4th of May 2020, means we filter the both individual
+dataframes (clean_confirmedcases and clean_stringencyindex) to include only the country name and there respective
+values on the 4th of May 2020.
+
+For our merge of the two dataframes after filtering, we use a LEFT MERGE. The reason for this is because we are 
+analyzing confirmed cases and the stringency index attached to it. Given this point for analysis, it is important
+to get the stringency index in relation to the confirmed cases. For this, we need a left merge which captures
+all possible countries confirmed cases and we then find the stringency index associated with them.
+
+After successfully merging, we are faced with 2 missing values in our data. These missing values appear in Comoros
+and Grenada which have confirmed cases specified but have no associated stringency index. To mitigate this error, 
+we fill the missing values with ZERO. This approach is simplistic in nature yet effective, as it doesn't take away
+Grenada and Comoros as a data point if we went for an alternative approach of dropping the rows with missing values.
+
+It is worth nothing that even though we take into account the missing values in our initial step after merging, when we
+filter the data to total number of confirmed cases above 1000, we have no missing values.
+"""
+# Filling missing values
+data_for_viz = data_for_viz.fillna(0)
+check_total_null = data_for_viz.isna().sum().sum()
+
+# ---> Selecting only countries with more than 100 confirmed cases
+data_for_viz = data_for_viz[data_for_viz["04May2020_ConfirmedCases"] > 1000]
+# ---> Creating a category for the ratio of confirmed cases to death rates for each country
+data_for_viz["ConfirmedCases_to_ConfirmedDeaths"] = data_for_viz["04May2020_ConfirmedCases"] / data_for_viz["04May2020"]
+# ---> Creating a category for the amount of death rates for each country
+data_for_viz["Death Rate"] = data_for_viz["04May2020"].apply(categorize_deaths)
+# ---> Renaming columns
+data_for_viz.rename(columns = {"04May2020_ConfirmedCases": "Number of Confirmed Cases",
+                               "04May2020_StringencyIndex": "Government Stringency Index",
+                               "04May2020": "Number of Death Cases"}, inplace = True)
+
+# Computing Pearson r correlation coefficient
+correlation_coefficient, p_value = ss.pearsonr(x = data_for_viz["Number of Confirmed Cases"], 
+                                               y = data_for_viz["Government Stringency Index"])
+      
+# Visualization
+"""
+References:
+    1) https://www.geeksforgeeks.org/how-to-plot-logarithmic-axes-in-matplotlib/
+    2) https://www.geeksforgeeks.org/seaborn-bubble-plot/
+    3) https://seaborn.pydata.org/generated/seaborn.scatterplot.html
+"""
+
+plt.figure(figsize = (15, 10))
+sns.scatterplot(data = data_for_viz, 
+                x = "Number of Confirmed Cases", 
+                y = "Government Stringency Index", 
+                size = "Number of Death Cases",
+                sizes = (20, 500),
+                alpha = 0.75,
+                hue = "Death Rate")
+# Adding text for correlation coefficient and p-value
+plt.text(s = f"Pearson Correlation Coefficient: {round(correlation_coefficient, 2)}\nP-value: {round(p_value, 2)}",
+          x = 900, y = 30,
+          fontweight = 650)
+
+# ---> Adding text for identifying the countries with High and Extremely-High death rates
+data_high_death_rates = data_for_viz.sort_values("Number of Death Cases", ascending = False)
+data_high_death_rates = data_high_death_rates[(data_high_death_rates["Death Rate"] == "High") | (data_high_death_rates["Death Rate"] == "Extremely-High")].reset_index()
+data_high_death_rates = data_high_death_rates[["country_name", "Number of Confirmed Cases", "Government Stringency Index"]]
+# ---> Preparing data
+name_country = data_high_death_rates.country_name.values
+data_high_death_rates = data_high_death_rates.drop("country_name", axis = 1).values
+# ---> Adding text
+for country, x_value, y_value in zip(name_country, data_high_death_rates[:, 0], data_high_death_rates[:, 1]):
+    if country != "United States":
+        plt.text(x = x_value + 20000, y = y_value - 0.60, s = country, fontweight = 550)
+    else:
+        country = "USA"
+        plt.text(x = x_value - 600000, y = y_value - 1.10, s = country, fontweight = 550, fontsize = 30)
+
+# ---> Adding text for identifying the top 5 countries with lowest confirmed cases to confirmed deaths ratio
+data_confirmedcases_death_rates = data_for_viz.sort_values("ConfirmedCases_to_ConfirmedDeaths", ascending = True)
+data_confirmedcases_death_rates = data_confirmedcases_death_rates.head().reset_index()
+data_confirmedcases_death_rates = data_confirmedcases_death_rates[["country_name", "Number of Confirmed Cases", "Government Stringency Index"]]
+# ---> Preparing data
+name_country1 = data_confirmedcases_death_rates.country_name.values
+data_confirmedcases_death_rates = data_confirmedcases_death_rates.drop("country_name", axis = 1).values
+# ---> Adding text
+for country, x_value, y_value in zip(name_country1, data_confirmedcases_death_rates[:, 0], data_confirmedcases_death_rates[:, 1]):
+    if country not in ["United States", "Italy", "United Kingdom", "Spain", "France"]: # Countries we have already labelled prior as countries with the most confirmed deaths
+        plt.text(x = x_value + 3000, y = y_value - 0.35, s = country, fontweight = 550, fontsize = "x-small", color = "grey")
+
+
+# Creating a logarithmic scale for the x-axis
+plt.xscale("log")
+plt.title("Analyzing the Relationship Between Confirmed Cases and Stringency Index", 
+          fontweight = 730, fontsize = "x-large", pad = 20)
+plt.xlabel("Logarithmic Scale for Confirmed Cases")
+plt.ylabel("Stringency Index")
+plt.legend(loc = 4)
+plt.show()
+"""
+The correlation coefficient achieved between the total number of confirmed cases and the government stringency index is 
+-0.07 indicating no correlation between the two variables. Our findings are not statistically significant as we obtain
+a p-value below the 0.05 confidence-interval. With a p-value of 0.54, we cannot reject the null hypothesis at a 
+significance level of 0.05. This means that the observed correlation coefficient is not statistically significant, and 
+we do not have sufficient evidence to conclude that the observed correlation is not due to random chance.
+
+From our graph, we are able to focus our conversation on countries who have high and extremely-high death rates. The 
+countries who fall into this category are:
+    - United States of America (Extremely-High)
+    - France (High)
+    - Spain (High)
+    - United Kingdom (High)
+    - Italy (High)
+
+The countries who are categorized by high death rates are colored purple as seen in our graph. While the United States of
+America which is the only country falling into the category of extremly-high death rates with over 72,365 confirmed deaths
+is colored brown in our graph.
+
+Focusing on the earlier mentioned countries, we learn the following:
+    1) United States of America (USA) - Confirmed Cases (1185709) - Stringency Index (72.69) - Number of Death Cases (72365)
+    2) Spain - Confirmed Cases (218011) - Stringency Index (81.940) - Number of Death Cases (25428)
+    3) Italy - Confirmed Cases (211938) - Stringency Index (75) - Number of Death Cases (29079)
+    4) United Kingdom (UK)- Confirmed Cases (191843) - Stringency Index (79.63) - Number of Death Cases (28490)
+    5) France - Confirmed Cases (169405) - Stringency Index (87.96) - Number of Death Cases (25168)
+    
+
+For our analysis, we introduce some new variables to help draw insights from our graph. These new variables are:
+    1) Death Rate
+    2) Confirmed Cases to Confirmed Deaths Ratio
+
+DEATH RATE:
+The death rate tells us the degree to which we classify the amounts of confirmed deaths registered between the 
+following categories:
+    Low - Moderately Low - Average - Moderately High - High - Extremely High
+For this, we define an index:
+    if number of confirmed deaths < 100 -> Low
+    if number of confirmed deaths < 1000 -> Moderate-Low
+    if number of confirmed deaths < 5000 -> Average
+    if number of confirmed deaths < 10000 -> Moderate-High
+    if number of confirmed deaths < 50000 -> High
+    if number of confirmed deaths > 50000 -> Extremely-High 
+It was through this index, we were able to filter our data to annotate points where death rate are either high
+or extremely high. Here, USA, Spain, Italy, UK, and France were highlighted and colored black.
+
+CONFIRMED CASE TO CONFIRMED DEATH RATIO:
+This is calculated by dividing the total number of confirmed cases by the total number of deaths. The returned value
+tells us how many cases we expect to see in a specific country before we record our first death. This value when low
+indicates high deaths in relation to confirmed cases and high values indicate low number of registered deaths in relation
+to the confirmed cases. This measure serves a better way to evaluate the true level of deaths across all countries involved.
+For our analysis, we focus on the top 5 countries with the lowest Confirmed Cases to Confirmed Deaths Ratio. Here, Belgium,
+France, UK, Italy, and Peru record the lowest values respectively. Theses countries are highlighted by a gray color in our graph
+however, France, UK, Italy, had previously been highlighted amongst the countries with the most death rates, hence, they maintain
+their initial annotation color of black and only Peru and Belgium get added to the annotations with a grey color.
+    
+In conclusion, we learn from our analysis of the data and the graph that the countries with the most death rates are the 
+countries with the most confirmed cases. This led us to attempt finding a better measure that focuses on the true impact of covid-19
+on the respective contries by considering the ratio of their confirmed cases to confirmed deaths. From this, we learn that Belgium 
+was most affected by Covid-19 as on 4th of May, recording the least confirmed cases to confirmed deaths ratio. This proves a better 
+view on the impact than considering just the most death rates where we see the USA rank first.
+"""

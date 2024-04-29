@@ -371,4 +371,18 @@ def drop_columns_in_range(data: pd.DataFrame, start: str, end: str):
     return data.iloc[:, index_data]
             
       
-           
+def categorize_deaths(row):
+    if row < 100:
+        return "Low"
+    elif row < 1000:
+        return "Moderate-Low"
+    elif row < 5000:
+        return "Average"
+    elif row < 10000:
+        return "Moderate-High"
+    elif row < 50000:
+        return "High"
+    else:
+        return "Extremely-High" 
+    
+          
