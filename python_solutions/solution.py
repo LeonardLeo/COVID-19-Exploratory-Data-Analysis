@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Fri Apr 19 09:09:33 2024
+The Data Exploration and Visualization Coursework 1 focuses on testing 3 major 
+areas of data analysis capabilities:
+    1) Data Preparation & Pre-Processing
+    2) Data Visualisation – Reproduction & Discussion
+    3) Data Interpretation and Analysis
 
-@author: lEO
+    For this, we provide solutions to 6 questions with steps and justification
+for decisions properly explained.
 """
 
 # Import Libraries
