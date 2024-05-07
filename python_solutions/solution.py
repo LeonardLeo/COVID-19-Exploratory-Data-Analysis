@@ -14,7 +14,7 @@ for decisions properly explained.
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from matplotlib.colors import Normalize
+from matplotlib.colors import LinearSegmentedColormap
 import seaborn as sns
 import scipy.stats as ss
 import joblib
@@ -269,7 +269,6 @@ data_to_plot = top_10_countries.set_index("country_name").drop("country_code", a
 
 
 # Visualization
-# STILL SO MUCH TO FIX HERE #############################################
 """
 The creation of this heatmap and customization was supported using the following
 links and resources:
@@ -277,19 +276,43 @@ links and resources:
     2) https://seaborn.pydata.org/generated/seaborn.heatmap.html
     3) https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.colorbar.html
     4) https://matplotlib.org/stable/gallery/subplots_axes_and_figures/two_scales.html#sphx-glr-gallery-subplots-axes-and-figures-two-scales-py
+    5) https://mdigi.tools/darken-color/#710d0e
+    6) http://colrd.com/palette/19079/?download=css
+    7) https://matplotlib.org/stable/api/colorbar_api.html
 """
+
+c0 = "#ffeda0"; c1 = "#e2bf22"; c2 = "#bd0026"; c3 = "#aa0022"; c4 = "#97001e"; c5 = "#82001a"; c6 = "#710017"
+c7 = "#5e0013"; c8 = "#4c000f"; c9 = "#39000b"; c10 = "#260008"; c11 = "#130004"; c12 = "#000000"
+colors = [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12]
+
+# Create the colormap
+custom_cmap = LinearSegmentedColormap.from_list("CustomColorMap", colors, N=50000)
+
+# custom_cmap = sns.color_palette("light:#5A9", as_cmap=True)
+
+# Creating the figure for the plot
 plt.figure(figsize = (13, 15))
-heatmap = sns.heatmap(data_to_plot.iloc[:, :-1], 
-                      cmap = "YlOrRd", 
+heatmap = sns.heatmap(data_to_plot.iloc[:, :-1],
+                      cmap = custom_cmap,
                       linewidths = 1, 
+                      robust = True,
                       linecolor = "white",
                       cbar_kws = {"orientation": 'horizontal', 
                                   "pad": 0.1, 
                                   "aspect": 20,
                                   "shrink": 0.75,
-                                  "location": "top",
                                   "ticks": [0, 10000, 20000, 30000],
-                                  "drawedges": False})
+                                  "ticklocation": "top",
+                                  "location": "top",
+                                  "drawedges": False}
+                      )
+
+# Getting the colorbar
+cbar = heatmap.collections[0].colorbar
+
+# Set the modified labels to the colorbar
+cbar.set_ticklabels(["0", "10k", "20k", "30k"])
+cbar.ax.tick_params(labelsize = 20, pad = 10, length = 0, labelbottom = True, labeltop = False)
 
 # Move the xaxis ticks to the top
 heatmap.xaxis.tick_top()
@@ -299,19 +322,26 @@ heatmap.set_ylabel('')
 
 # Specifying locations for xticks above
 x_ticks = [0, 7, 14] # Using the number of distances for each tick in diagram
-x_tick_labels = data_to_plot.columns[x_ticks]
+x_tick_labels = ["03/20", "03/27", "04/03"]
 
 heatmap.set_xticks(x_ticks)
-heatmap.set_xticklabels(x_tick_labels, rotation=90)
+heatmap.set_xticklabels(x_tick_labels, rotation = 0)
+heatmap.tick_params(axis = 'y', which = 'major', labelsize = 20, pad = 30, length = 0)
+heatmap.tick_params(axis = 'x', which = 'major', labelsize = 20, pad = 15, length = 0)
 
 # Add another y-axis to the right
 heatmap_second_axis = heatmap.twinx()
 heatmap_second_axis.set_ylabel('')
 heatmap_second_axis.set_yticks(range(len(top_10_countries)))
 heatmap_second_axis.set_yticklabels(data_to_plot.sort_values("Total")["Total"])
+heatmap_second_axis.tick_params(axis = 'both', which = 'major', labelsize = 20, pad = 30)
+heatmap_second_axis.tick_params(right = False)
+
+# Remove ticks from x and y axis
+heatmap_second_axis.set_yticklabels(heatmap_second_axis.get_yticklabels(), rotation = 0)
 
 # Adding text to frame - "TOTAL"
-plt.text(22.9, 9.6, 
+plt.text(23.9, 9.6, 
          "Total", 
          rotation = 0, 
          va = "center", 
@@ -320,13 +350,13 @@ plt.text(22.9, 9.6,
          fontsize = "xx-large")
 
 # Adding text to frame - "New Daily confirmed cases"
-plt.text(5.3, 11.3, 
+plt.text(5.3, 10.9, 
          "New daily confirmed cases", 
-         rotation = 0, 
-         va = "center", 
-         ha = "center",
-         fontweight = 830,
-         fontsize = "xx-large")
+          rotation = 0, 
+          va = "center", 
+          ha = "center",
+          fontweight = 830,
+          fontsize = 25)
 
 plt.tight_layout()
 plt.show()
@@ -334,7 +364,7 @@ plt.show()
 
 
 
-       
+      
 # Q5
 # Get data
 pie_confirmedcases_restofworld = clean_confirmedcases[["country_name", "10May2020"]].sort_values("10May2020", ascending = False)[1:] # Remove USA before sum
@@ -363,16 +393,18 @@ References:
     2) https://www.geeksforgeeks.org/plot-a-pie-chart-in-python-using-matplotlib/
     3) https://proclusacademy.com/blog/customize_matplotlib_piechart/
     4) https://stackoverflow.com/questions/52676426/how-to-set-transparency-and-background-colour-for-a-pie-chart-matplotlib
+    5) https://matplotlib.org/stable/gallery/pie_and_polar_charts/pie_and_donut_labels.html
+    6) https://proclusacademy.com/blog/customize_matplotlib_piechart/#:~:text=Here%E2%80%99s%20how%20you%20can%20do%20it%3A%20Use%20the,pie%20%28%29%20returns%20a%20list%20of%20Text%20instances.
 """
 wp = {'linewidth': 5, 'alpha':0.8, 'edgecolor': 'white'} # setting parameters for the wedge props
 
-
+# Creating matplotlib figure
 plt.figure(figsize = (35, 20))
 plt.suptitle("US COVID-19 vs Rest of World", fontsize = 50, fontweight = 550, fontfamily = "serif")
 
 # Analyzing population dynamics
-plt.subplot(1, 3, 1)
-plt.title("Population", fontsize = 30, fontfamily = "sans-serif", c = "grey")
+pie_chart1 = plt.subplot(1, 3, 1)
+plt.title("Population", fontsize = 50, fontfamily = "sans-serif", c = "grey", pad = 50)
 plt.xlabel(f"{pie_population['Population'][0]:,}\n{pie_population['Population'][1]:,}", 
            fontsize = 30, 
            fontweight = 500,
@@ -384,20 +416,41 @@ patches1, texts1, autotexts1 = plt.pie(data = pie_population,
                                         startangle = 90, 
                                         counterclock = False,
                                         autopct = "%1.0f%%",
-                                        wedgeprops = wp)
-# Increase size of texts for population
-texts1[0].set_fontsize(20)
-texts1[1].set_fontsize(20)
+                                        wedgeprops = wp,
+                                        labeldistance = 0.5,
+                                        pctdistance = 0.95)
 
-# Increase size of autopct value for population
-autotexts1[0].set_fontsize(20)
-autotexts1[1].set_fontsize(20)
+ang = (patches1[0].theta2 - patches1[0].theta1)/2. + patches1[0].theta1
+y = np.sin(np.deg2rad(ang))
+x = np.cos(np.deg2rad(ang))
+
+# Annotating the pie chart
+pie_chart1.annotate("United States\n         4%", 
+                    xy = (x, y), 
+                    xytext = (0.5*np.sign(x), 1.25*y),
+                    fontsize = 30, 
+                    horizontalalignment = {-1: "right", 1: "left"}[int(np.sign(x))], 
+                    arrowprops = dict(arrowstyle = "-", 
+                                      connectionstyle = "angle,angleA=0,angleB=45"),
+                    zorder=0, 
+                    va="center")
+
+# Increase size of texts for population and removing the label for US
+texts1[0].set_fontsize(0)
+texts1[1].set_fontsize(30)
+
+# Increase size of autopct value for population and removing the label for US
+autotexts1[0].set_fontsize(0)
+autotexts1[1].set_fontsize(30)
+
+# Setting the position for the autopct
+autotexts1[1].set_position((-0.35, -0.6))  # Example coordinates, adjust as needed
 
 
 
 # Analyzing total number of confirmed cases between US and the Rest of World
 plt.subplot(1, 3, 2)
-plt.title("Confirmed Cases", fontsize = 30, fontfamily = "sans-serif", c = "grey")
+plt.title("Confirmed Cases", fontsize = 50, fontfamily = "sans-serif", c = "grey")
 plt.xlabel(f"{round(data_pie_confirmedcases['Confirmed Cases'][0]):,}\n{round(data_pie_confirmedcases['Confirmed Cases'][1]):,}", 
            fontsize = 30, 
            fontweight = 500,
@@ -415,16 +468,16 @@ texts2[0].set_fontsize(0)
 texts2[1].set_fontsize(0)
 
 # Increase size of autopct value for confirmed cases
-autotexts2[0].set_fontsize(30)
+autotexts2[0].set_fontsize(35)
 autotexts2[1].set_fontsize(0)
 autotexts2[0].set_color("white")
-autotexts2[0].set_fontweight(650)
+autotexts2[0].set_fontweight(550)
 
 
 
 # Analyzing total number of confirmed death cases between US and the Rest of World
 plt.subplot(1, 3, 3)
-plt.title("Deaths", fontsize = 30, fontfamily = "sans-serif", c = "grey")
+plt.title("Deaths", fontsize = 50, fontfamily = "sans-serif", c = "grey")
 plt.xlabel(f"{round(data_pie_confirmeddeaths['Confirmed Deaths'][0]):,}\n{round(data_pie_confirmeddeaths['Confirmed Deaths'][1]):,}", 
            fontsize = 30,  
            fontweight = 500,
@@ -442,10 +495,10 @@ texts3[0].set_fontsize(0)
 texts3[1].set_fontsize(0)
 
 # Increase size of autopct value for confirmed deaths
-autotexts3[0].set_fontsize(30)
+autotexts3[0].set_fontsize(35)
 autotexts3[1].set_fontsize(0)
 autotexts3[0].set_color("white")
-autotexts3[0].set_fontweight(650)
+autotexts3[0].set_fontweight(550)
 
 plt.tight_layout()
 plt.show()
@@ -521,20 +574,21 @@ References:
     1) https://www.geeksforgeeks.org/how-to-plot-logarithmic-axes-in-matplotlib/
     2) https://www.geeksforgeeks.org/seaborn-bubble-plot/
     3) https://seaborn.pydata.org/generated/seaborn.scatterplot.html
+    4) https://stackoverflow.com/questions/62163460/remove-a-legend-section-from-a-seaborn-plot
 """
-
-plt.figure(figsize = (15, 10))
-sns.scatterplot(data = data_for_viz, 
+plt.figure(figsize = (20, 15))
+scatter_plot = sns.scatterplot(data = data_for_viz, 
                 x = "Number of Confirmed Cases", 
                 y = "Government Stringency Index", 
                 size = "Number of Death Cases",
-                sizes = (20, 500),
-                alpha = 0.75,
+                sizes = (50, 50000),
+                alpha = 0.6,
                 hue = "Death Rate")
 # Adding text for correlation coefficient and p-value
 plt.text(s = f"Pearson Correlation Coefficient: {round(correlation_coefficient, 2)}\nP-value: {round(p_value, 2)}",
-          x = 900, y = 30,
-          fontweight = 650)
+         x = 900, y = 30,
+         fontweight = 650,
+         fontsize = 10)
 
 # ---> Adding text for identifying the countries with High and Extremely-High death rates
 data_high_death_rates = data_for_viz.sort_values("Number of Death Cases", ascending = False)
@@ -545,11 +599,13 @@ name_country = data_high_death_rates.country_name.values
 data_high_death_rates = data_high_death_rates.drop("country_name", axis = 1).values
 # ---> Adding text
 for country, x_value, y_value in zip(name_country, data_high_death_rates[:, 0], data_high_death_rates[:, 1]):
+    if country == "United Kingdom":
+        country = "UK"
     if country != "United States":
-        plt.text(x = x_value + 20000, y = y_value - 0.60, s = country, fontweight = 550)
+        plt.text(x = x_value + 100000, y = y_value - 0.60, s = country, fontweight = 550, fontsize = "large")
     else:
         country = "USA"
-        plt.text(x = x_value - 600000, y = y_value - 1.10, s = country, fontweight = 550, fontsize = 30)
+        plt.text(x = x_value - 700000, y = y_value - 10.90, s = country, fontweight = 550, fontsize = 35)
 
 # ---> Adding text for identifying the top 5 countries with lowest confirmed cases to confirmed deaths ratio
 data_confirmedcases_death_rates = data_for_viz.sort_values("ConfirmedCases_to_ConfirmedDeaths", ascending = True)
@@ -561,8 +617,10 @@ data_confirmedcases_death_rates = data_confirmedcases_death_rates.drop("country_
 # ---> Adding text
 for country, x_value, y_value in zip(name_country1, data_confirmedcases_death_rates[:, 0], data_confirmedcases_death_rates[:, 1]):
     if country not in ["United States", "Italy", "United Kingdom", "Spain", "France"]: # Countries we have already labelled prior as countries with the most confirmed deaths
-        plt.text(x = x_value + 3000, y = y_value - 0.35, s = country, fontweight = 550, fontsize = "x-small", color = "grey")
+        plt.text(x = x_value + 15000, y = y_value - 0.35, s = country, fontweight = 850, fontsize = "medium", color = "grey")
 
+# extract the existing handles and labels
+h, l = scatter_plot.get_legend_handles_labels()
 
 # Creating a logarithmic scale for the x-axis
 plt.xscale("log")
@@ -570,8 +628,9 @@ plt.title("Analyzing the Relationship Between Confirmed Cases and Stringency Ind
           fontweight = 730, fontsize = "x-large", pad = 20)
 plt.xlabel("Logarithmic Scale for Confirmed Cases")
 plt.ylabel("Stringency Index")
-plt.legend(loc = 4)
+plt.legend(h[0:7], l[0:7], loc=4, fontsize=13)
 plt.show()
+
 """
 The correlation coefficient achieved between the total number of confirmed cases and the government stringency index is 
 -0.07 indicating no correlation between the two variables. Our findings are not statistically significant as we obtain
