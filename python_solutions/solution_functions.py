@@ -302,7 +302,7 @@ def set_value_missing_data(data: pd.DataFrame,
     return dataframe
 
 
-def count_daily_cases(data: pd.DataFrame) -> pd.DataFrame:
+def count_daily_cases_ffill(data: pd.DataFrame) -> pd.DataFrame:
     # Store each rows processed data
     data_store = []   
     
@@ -340,6 +340,121 @@ def count_daily_cases(data: pd.DataFrame) -> pd.DataFrame:
         confirmed_case_per_day = 0
         previous_case = 0
         confirmed_case.clear()
+    
+    # Return clean dataframe
+    return pd.DataFrame(data_store)
+
+
+def count_daily_cases(data: pd.DataFrame,
+                            method: str = "ffill") -> pd.DataFrame:
+    # Store each rows processed data
+    data_store = []   
+    
+    # Variables to be used within the loop
+    confirmed_case_per_day = 0
+    previous_case = 0
+    confirmed_case = []
+
+    # Loop through the dataset
+    for key, value in data.iterrows():
+        # Loop through each row in the dataset
+        if method == "ffill":
+            for each_value in value:
+                # Handling the country_name and country_code by appending them directly
+                # Else, we subtract each value from the previous value
+                if len(confirmed_case) > 1:
+                    # This fix accounts for errors in our dataset where the cummulative drops.
+                    # This shouldn't be the case and hence we need to handle this problem.
+                    if previous_case > each_value:
+                        each_value = previous_case
+                    confirmed_case_per_day = each_value - previous_case
+                    previous_case = each_value
+                    confirmed_case.append(confirmed_case_per_day) 
+                else:
+                    confirmed_case.append(each_value)
+                    
+            # Resetting index, replacing the values with the information in confirmedcases
+            # and returning a pandas series.
+            data_value = value.reset_index()
+            data_value[key] = confirmed_case
+            data_value = data_value.set_index("index").squeeze()
+            
+            # Store result in the general data store
+            data_store.append(data_value)
+            
+            # Clear all variables used for storing information within the loop
+            confirmed_case_per_day = 0
+            previous_case = 0
+            confirmed_case.clear()
+                    
+                    
+        if method == "bfill":
+            # Recreating the value store
+            value_store = []
+            
+            # Country info
+            data_values = []
+            
+            # Loopimng through each row to normalize the value ranges
+            # ---> APPROACH EXPLAINED:
+            #    We speak of two terminologies - an up-peak and a down-peak
+            #
+            # As we know, when dealing with the cummulative frequency, the line 
+            # plotted from a cummulative frequency is called an OGIVE. This line 
+            # is a continious line moving upward from left to right. If we have 
+            # this continious upward movement in the data, followed by a down-peak,
+            # we locate all parts of the data before this down-peak where values are 
+            # greater than the down peak and fill them with the value of the down 
+            # peak to normalize the OGIVE.
+            #
+            # Our steps towards achieving this are listed below.
+            
+            # Looping through the values
+            for each_value in value:
+                if len(data_values) > 1:
+                    # This is where we highlight the down-peak
+                    if previous_case > each_value:
+                        # We loop through all the previous values we have stored to find values greater 
+                        # than the down-peak so we can normalize them
+                        for index, val in enumerate(value_store):
+                            if val > each_value:
+                                value_store[index] = each_value  
+                    # Store the values
+                    previous_case = each_value 
+                    value_store.append(each_value)
+                else:
+                    data_values.append(each_value)
+            
+            data_values.extend(value_store)
+            # Return value of previous_case to zero
+            previous_case = 0
+                                            
+            for each_value in data_values:
+                # Handling the country_name and country_code by appending them directly
+                # Else, we subtract each value from the previous value
+                if len(confirmed_case) > 1:
+                    # This fix accounts for errors in our dataset where the cummulative drops.
+                    # This shouldn't be the case and hence we need to handle this problem.
+                    if previous_case > each_value:
+                        each_value = previous_case
+                    confirmed_case_per_day = each_value - previous_case
+                    previous_case = each_value
+                    confirmed_case.append(confirmed_case_per_day) 
+                else:
+                    confirmed_case.append(each_value)
+            # Resetting index, replacing the values with the information in confirmedcases
+            # and returning a pandas series.
+            data_value = value.reset_index()
+            data_value[key] = confirmed_case
+            data_value = data_value.set_index("index").squeeze()
+            
+            # Store result in the general data store
+            data_store.append(data_value)
+            
+            # Clear all variables used for storing information within the loop
+            confirmed_case_per_day = 0
+            previous_case = 0
+            confirmed_case.clear()
     
     # Return clean dataframe
     return pd.DataFrame(data_store)
@@ -384,5 +499,26 @@ def categorize_deaths(row):
         return "High"
     else:
         return "Extremely-High" 
+
+def find_negative_daily_cases(dataset: pd.DataFrame):
+    # Finding the differences and inserting the initial value back to the first 
+    # part of the data
+    column3 = dataset.iloc[:, 2]
+    data = dataset.iloc[:, 2:].diff(axis = 1)
+    data.iloc[:, 0] = column3
+    
+    # Store rows with negative values
+    store = {}
+    
+    # Loop through the dataset
+    for key, value in data.iterrows():
+        # Loop through each row in the dataset
+        if any(value < 0) == True:
+            store[key] = value
+    # Store the data as a dataframe, then transpose
+    new_data = pd.DataFrame(store).T
+    new_data = dataset.iloc[:, [0, 1]].join(new_data).dropna()
+
+    return new_data
     
           

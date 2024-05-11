@@ -10,6 +10,8 @@ areas of data analysis capabilities:
 for decisions properly explained.
 """
 
+# ADJUST THE COLORS USING THAT SITE SO YOU CAN GET THE PERFECT PIE CHART
+
 # Import Libraries
 import numpy as np
 import pandas as pd
@@ -23,7 +25,8 @@ from solution_functions import (eda, extracting_data,
                                 set_value_missing_data,
                                 count_daily_cases,
                                 drop_columns_in_range,
-                                categorize_deaths)
+                                categorize_deaths,
+                                find_negative_daily_cases)
 
 # PART 1: Data preparation & pre-processing
 # Q1 
@@ -217,7 +220,60 @@ eda_clean_stringencyindex = eda(clean_stringencyindex)
 # Q3
 
 """
+To grasp a full understanding of why the linear scale is preferred, we start by 
+sharing light on what the LINEAR SCALE is against what the LOGARITHIM SCALE does. 
+Then we look at what the possible impact of these would be for the analysis above 
+for the Stringency index applied to the Countries (China, South Korea, United States, 
+France, United Kingdom, Italy) given the Total Number of Confirmed Cases Reported.
 
+Linear Scale:
+Linear scaling when used in visualization across the x-axis and y-axis shows the 
+unit change of values specified by our data. This is used in situation where priority 
+is placed on seeing the exact value change. A good example towards understanding this 
+involes moving our data point from 30 units to 45 units and moving 10 units to 25 units. 
+The resulting linear measurement for this shows a change of 15 units across both 
+instances and the line generated for this will be exactly the same. A big disadvantage 
+of the linear scale is range and this is what the Logarithmic scale attempts to rectify.
+
+Logarithmic Scale:
+The Logarithmic scale is majorly called upon in visualization when the data we hope 
+to visualize has a high distinct range of values it encompasses. Unlike the Linear Scale, 
+the Logarithmic scale handles this properly. This is one way of understanding when the 
+logarithic scale can be employed. However, what the logarithic scale is more concerned 
+in visualizing is the PERCENTAGE CHANGES across data points measured (Derek, 2022). 
+Using the example highlighted above, a movement from 30 units to 45 units and a movement 
+from 10 units to 25 units is seen as a 50% increase and 150% increase respecitively and 
+both lines will be plotted in accordance with the percentage changes rather the unit 
+difference. These changes in the logarithic scale are not considered the same. Another 
+problem the logarithic scale tries to solve is the insights lost in analysis for smaller 
+values in a data range that is large. What this means is, in the linear scale, when we 
+plot values on a graph over a large range, the impact or insights seen from the smaller 
+values are lost as these changes are over-shadowed by the enoumous changes of the larger 
+values. In the Logarithmic scale where percentage changes hold paramount, this issue is 
+nullified.
+
+Impact on our Dataset Analysis and Figure1:
+In the graph (Figure 1), we see the logarithmic scale applied to only the x-axis and the 
+y-axis remains a linear scale. Leaving the y-axis as a linear scale doesn't affect our 
+analysis as the value range of the stringency index holds for 0 to 100% and this can easily 
+be represented with our graph. However, the x-axis which analyses the reported number of 
+covid-19 cases has some very interesting characteristic worth nothing. The value range of 
+the data for the coutries recorded spans from 0 reported cases to over a million reported 
+cases in the United States and similar high value changes are also recorded for the other 
+countries. Choosing the right scale that properly shows these changes, from 0 cases to the 
+hundreds of thousands, and a million without losing insights, is very paramount and as such, 
+the Logarithmic scale here proves more beneficial in capturing these changes. The range of 
+the data is too large to be properly represented by a linear scale for the x-axis while 
+maintaining the patterns for each countries analysis.
+
+In conclusion, while the linear scale remains a very important measurement scale for data 
+visualization, it has its limitations which include taking into account changes in small 
+values when the value range is really large and showing the percentage of values in our 
+analysis. These are all problems solved by the logarithmic scale. Given the the number of 
+reported case being plotted on the x-axis spans a large value range from 0 to a maximum of 
+over a 1,000,000 cases, the decision to use a logarithic scale over the linear scale for 
+analysis is very much clear, and provides a better solution for interpreting the insights 
+the analysis was desgnied to discover.
 """
 
 
@@ -230,24 +286,82 @@ eda_clean_stringencyindex = eda(clean_stringencyindex)
 # confirmed cases for the period between 20th March and 10th April 2020. 
 
 """
-When calculating the daily cases, we create a function called "count_daily_cases" that counts
-the number of daily cases we have per day. After creating this problem and exploring our data,
-we run into a problem.
+In our initial calculation of the daily confirmed cases, we highlight a possible problem 
+for our analysis.
     - NEGATIVE VALUES present accounting for daily cases. This doesn't make any sense as we can
       not have a negative number of new cases a day. This problem is most likely due to data
       entry. 
-This problem is properly handled in our function and we use the prior value before the low peak
-to represent all occurences of the dip. E.g We see that in Afghanistan on the 19th of March, the 
-total confirmed cases is 26. However, on the 20th and 21st of March, the total confirmed cases
-is 24 which is less than the 19th. Finally on the 22nd it rises to 34. Our strategy employed when 
-calculating the daily cases specifies a rule. The rule states - If the new value is not greater
-than the previous value, then the value of the new value is equal to the previous value. Applying
-this rule to our example means the total confirmed cases for Afghanistan on the 20th and 21st of
-March is set to 26 and the daily cases for those days set to zero.
+This problem was found after performing exploratory data analysis on the daily confirmed cases.
+Looking at the descriptive statistics minimum values across each column, we see evidence of these 
+negative values in our data. Given the nature of our analysis and the source of the data, we make
+2 possible assumptions on the reason for these negative cases in our data. The conclusions drawn 
+from these assumptions define the possible steps which can be taken towards fixing this issue.
+
+1) DATA ENTRY: 
+    The assumption is made that the decrease in values across the confirmed cases leading to a 
+    negative daily cases is as a result of errors when computing the values in the data. While
+    this assumption can be considered valid, the fact that some of the subsequent values after 
+    the initial drop in value (down-peak) follow a progressive rise before reaching or getting a
+    higher value than the initial value before the down-peak says otherwise.
+    
+    APPROACH:
+        The function "count_daily_cases" was created to handle this possibility using the parameter
+        "method" and setting it to "ffill" which stands for Forward Fill. This implies that for every 
+        down-peak we observe as we progressively calculate the daily confirmed cases, we replace the
+        values of all down-peaks with the value of the total confirmed cases that preceeds it before 
+        calculating the daily confirmed cases.
+
+2) POSSIBLE MISDIAGNOSIS:
+    Another assumption we need to take into account is the possiblity that the down-peaks we observe 
+    in our confirmed cases data could be as a result of people who were said to have had covid given
+    initial diagnosis and symptoms displayed. However, over subsequent days, it was discovered that 
+    they don't have covid-19. 
+
+    APPROACH:
+        We set the parameter "method" for the "count_daily_cases" function to "bfill" which stands for 
+        Backward Fill. This technique finds the down-peak as we move through the confirmed cases when 
+        calculating the daily confirmed cases. We replace all values of the confirmed cases before the
+        down-peak that are greater than the value of the down-peak with the value of the down-peak before
+        proceeding to calculate the daily cases.
+        
+The possible misdiagnosis assumption looks at the down-peak as the correct values to be specified and 
+treats all other prior values greater than the down-peak as errors that need to be corrected, while, the
+data entry assumption looks at the down-peaks as erros that need to be corrected and uses the immidiate
+prior value before the down-peak to replace the value of the down-peak.
+
+For our data, and based off the context of our analysis, we treat all negative values seen in the daily
+confirmed cases as instances of POSSIBLE MISDIAGNOSIS and treat the problem with the techniques specified 
+above.
+
+The countries where the issue of negative values for daily confirmed cases were found include:
+    - Afghanistan
+    - China
+    - Ecuador
+    - Spain
+    - France
+    - Guyana
+    - Israel
+    - Liberia
+    - New Zealand
+    - Puerto Rico
+    - Portugal
+    - Seychelles
+    - Uganda
+    - Uruguay
+    - Zimbabwe
 """
 
+# Initial calculating for the daily cases
+data_daily_confirmedcases = clean_confirmedcases.iloc[:, 2:].diff(axis = 1)
+
+# Exploratory Data Analysis for Daily Confirmed Cases
+data_daily_confirmedcases_EDA = eda(data_daily_confirmedcases)
+
+# Get the for negative daily cases
+negative_daily_confirmedcases = find_negative_daily_cases(clean_confirmedcases)
+
 # Create new dataframe for daily cases
-new_daily_confirmedcases = count_daily_cases(clean_confirmedcases) 
+new_daily_confirmedcases = count_daily_cases(clean_confirmedcases, method = "bfill") 
 
 # Filter the data for dates within 20th March and 10th April 2020
 filtered_data = drop_columns_in_range(data = new_daily_confirmedcases,
