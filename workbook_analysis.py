@@ -37,7 +37,12 @@ def run():
     policy["zero_fill_median"]=f.assign(zero=f.stringency.fillna(0)).groupby("date").zero.median()
     policy.to_csv(out/"stringency_sensitivity.csv")
     q={"rows":len(f),"countries":int(f.country_code.nunique()),"days":int(f.date.nunique()),"date_start":str(f.date.min().date()),"date_end":str(f.date.max().date()),"missing":{k:int(f[k].isna().sum()) for k in NAMES},"negative_daily_changes":{k:int(f[k+"_daily"].lt(0).sum()) for k in NAMES[:2]},"complete_daily_changes":{k:int(f[k+"_daily"].notna().sum()) for k in NAMES[:2]},"max_zero_fill_median_difference":float(abs(policy["median"]-policy.zero_fill_median).max()),"sha256":hashlib.sha256(SOURCE.read_bytes()).hexdigest()}
-    fig,ax=plt.subplots(figsize=(10,5),constrained_layout=True);c.plot(ax=ax);ax.set(title="Historical workbook reporting coverage",ylabel="Countries with reported observations",xlabel="Date");fig.savefig(out/"coverage.png",dpi=160);plt.close(fig)
+    fig,ax=plt.subplots(figsize=(10,5),constrained_layout=True)
+    missing=f.groupby("date").country_code.nunique().to_numpy()[:,None]-c.to_numpy()
+    gaps=pd.DataFrame(missing,index=c.index,columns=c.columns)
+    for col,style in zip(NAMES,["-","--",":"]):ax.plot(gaps.index,gaps[col],linestyle=style,linewidth=2.5,label=col.replace("_"," ").capitalize())
+    from matplotlib.ticker import MaxNLocator
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True));ax.set_ylim(0,max(4,int(gaps.max().max())+1));ax.legend();ax.set(title="Missing country reports by indicator",ylabel="Countries without a reported value",xlabel="Date");fig.savefig(out/"coverage.png",dpi=160);plt.close(fig)
     fig,ax=plt.subplots(figsize=(10,5),constrained_layout=True);policy[["median","zero_fill_median"]].rename(columns={"median":"Observed only","zero_fill_median":"Missing treated as zero (sensitivity)"}).plot(ax=ax);ax.set(title="Sensitivity of median policy stringency to missing-value treatment",ylabel="Median stringency (0–100)",xlabel="Date");fig.savefig(out/"stringency_sensitivity.png",dpi=160);plt.close(fig)
     fig,ax=plt.subplots(figsize=(10,5),constrained_layout=True)
     for code in ["GBR","ITA","USA"]:
