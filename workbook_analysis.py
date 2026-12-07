@@ -50,4 +50,6 @@ def run():
         ax.plot(v.index,v.rolling(7,min_periods=7).mean(),label=code)
     ax.set(title="Signed daily reported case changes · seven-day mean",ylabel="Reported case changes",xlabel="Date");ax.legend();fig.savefig(out/"rolling_cases.png",dpi=160);plt.close(fig)
     (out/"summary.json").write_text(json.dumps(q,indent=2,allow_nan=False)+"\n");print(json.dumps(q,indent=2))
+    from threshold_timing import run_timing
+    run_timing(f,out)
 if __name__=="__main__":run()
