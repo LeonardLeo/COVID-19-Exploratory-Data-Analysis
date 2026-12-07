@@ -1,0 +1,94 @@
+{
+  "eligible": 144,
+  "earlier": 96,
+  "same_day": 6,
+  "later": 42,
+  "median_days": -5,
+  "case_status": {
+    "observed": 147,
+    "not_observed": 39,
+    "unbracketed": 1
+  },
+  "policy_status": {
+    "observed": 178,
+    "not_observed": 9
+  },
+  "fixed_cohort": 121,
+  "complete_rows": 20234,
+  "min_complete_codes": 183,
+  "max_complete_codes": 184,
+  "sensitivity": [
+    {
+      "case_threshold": 50,
+      "policy_threshold": 40,
+      "n": 154,
+      "median_days": -4,
+      "common_n": 121,
+      "common_median_days": -2
+    },
+    {
+      "case_threshold": 50,
+      "policy_threshold": 50,
+      "n": 153,
+      "median_days": -2,
+      "common_n": 121,
+      "common_median_days": -1
+    },
+    {
+      "case_threshold": 50,
+      "policy_threshold": 60,
+      "n": 146,
+      "median_days": 0,
+      "common_n": 121,
+      "common_median_days": 3
+    },
+    {
+      "case_threshold": 100,
+      "policy_threshold": 40,
+      "n": 145,
+      "median_days": -7,
+      "common_n": 121,
+      "common_median_days": -5
+    },
+    {
+      "case_threshold": 100,
+      "policy_threshold": 50,
+      "n": 144,
+      "median_days": -5,
+      "common_n": 121,
+      "common_median_days": -4
+    },
+    {
+      "case_threshold": 100,
+      "policy_threshold": 60,
+      "n": 138,
+      "median_days": -2.5,
+      "common_n": 121,
+      "common_median_days": -1
+    },
+    {
+      "case_threshold": 200,
+      "policy_threshold": 40,
+      "n": 127,
+      "median_days": -9,
+      "common_n": 121,
+      "common_median_days": -9
+    },
+    {
+      "case_threshold": 200,
+      "policy_threshold": 50,
+      "n": 126,
+      "median_days": -8,
+      "common_n": 121,
+      "common_median_days": -8
+    },
+    {
+      "case_threshold": 200,
+      "policy_threshold": 60,
+      "n": 121,
+      "median_days": -5,
+      "common_n": 121,
+      "common_median_days": -5
+    }
+  ]
+}

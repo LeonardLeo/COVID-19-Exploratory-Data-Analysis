@@ -15,7 +15,7 @@ I compared the date each country first recorded at least 100 cumulative cases wi
 | After 100 reported cases | 42 |
 | Both dates available | 144 |
 
-Across those 144 country codes, the median difference was five days earlier for the stringency threshold. Of the 187 country codes in the workbook, 39 never reached 100 recorded cases during the period and one had an unbracketed case crossing. Nine did not record a stringency score of 50 or above.
+Across those 144 country codes, the median difference was five days earlier for the stringency threshold. Of the 187 country codes in the workbook, 39 had no recorded value reaching 100 cases during the period and one had an unbracketed case crossing. Nine did not record a stringency score of 50 or above.
 
 I also compared case thresholds of 50, 100 and 200 with stringency thresholds of 40, 50 and 60. The heatmap holds the sample constant at 121 country codes with both dates available for all nine combinations. The median difference ranges from nine days earlier to three days later, depending on the thresholds. At 100 cases and stringency 50, the median is four days earlier on this common sample.
 
@@ -48,7 +48,7 @@ python -m unittest -v test_workbook_analysis
 python workbook_analysis.py
 ```
 
-The scripts write the figures and tables to `results/`.
+The scripts write the figures and tables to `results/`. The [numerical summary](docs/timing-summary.json) contains the results shown above.
 
 | Output | Contents |
 | --- | --- |
