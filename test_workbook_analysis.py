@@ -35,6 +35,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(grid.common_n.nunique(),1)
         self.assertGreater(grid.common_n.iloc[0],0)
         self.assertTrue((grid.common_n<=grid.n).all())
+        sets=[set(g.country_code) for _,g in paired.groupby(["case_threshold","policy_threshold"])]
+        shared=set.intersection(*sets)
+        self.assertEqual(len(shared),grid.common_n.iloc[0])
+        for row in grid.itertuples():
+            subset=paired[(paired.case_threshold==row.case_threshold)&(paired.policy_threshold==row.policy_threshold)]
+            self.assertEqual(subset[subset.country_code.isin(shared)].days.median(),row.common_median_days)
         daily,country=coverage(f)
         self.assertEqual(daily.complete.sum(),country.complete.sum())
         self.assertEqual(daily.complete.sum(),f[["confirmed_cases","confirmed_deaths","stringency"]].notna().all(axis=1).sum())
