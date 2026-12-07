@@ -21,3 +21,9 @@ Reported outcomes are not current surveillance or true infection incidence. Obse
 The [validated execution](https://github.com/LeonardLeo/COVID-19-Exploratory-Data-Analysis/actions/runs/47791143342) processed 20,570 country-date observations for 187 country codes over 110 days (22 January to 10 May 2020). There were 110 missing case reports, 110 missing death reports and 226 missing stringency observations.
 
 The observed daily case and death series each contained 20,274 valid consecutive-day changes, including 23 negative case changes and 11 negative death changes. Treating unreported stringency as zero rather than leaving it missing changed the daily median by up to 2.78 index points. These revisions and sensitivities are retained explicitly in the outputs.
+
+## Analytical figures
+
+The [verified output bundle](https://github.com/LeonardLeo/COVID-19-Exploratory-Data-Analysis/actions/runs/47792169217/artifacts/16047411671) includes three full-resolution charts and the underlying coverage and sensitivity tables. The reporting coverage chart separates unavailable observations from zero counts; the sensitivity chart quantifies the consequences of an alternative missing-data treatment; the country time series uses seven consecutive daily changes and preserves reporting revisions.
+
+The source workbook is a historical snapshot. For interactive country comparisons and geographical policy views, use the [maintained dashboard](https://github.com/LeonardLeo/COVID-19-Policy-and-Outcomes-Dashboard). The two snapshots cover different date ranges and should not be treated as identical datasets.
