@@ -15,3 +15,9 @@ python workbook_analysis.py
 The outputs contain reporting coverage, daily policy sensitivity, rolling case-change charts and a source fingerprint. The [standalone historical dashboard](https://github.com/LeonardLeo/COVID-19-Policy-and-Outcomes-Dashboard) complements this earlier workbook snapshot. The original notebook and Python files are retained.
 
 Reported outcomes are not current surveillance or true infection incidence. Observational policy comparisons do not establish causal effects.
+
+## Verified findings
+
+The [validated execution](https://github.com/LeonardLeo/COVID-19-Exploratory-Data-Analysis/actions/runs/47791143342) processed 20,570 country-date observations for 187 country codes over 110 days (22 January to 10 May 2020). There were 110 missing case reports, 110 missing death reports and 226 missing stringency observations.
+
+The observed daily case and death series each contained 20,274 valid consecutive-day changes, including 23 negative case changes and 11 negative death changes. Treating unreported stringency as zero rather than leaving it missing changed the daily median by up to 2.78 index points. These revisions and sensitivities are retained explicitly in the outputs.

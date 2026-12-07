@@ -16,6 +16,7 @@ jobs:
       - run: pip install -r requirements-analysis.txt
       - run: python -m unittest -v test_workbook_analysis
       - run: python workbook_analysis.py
+      - run: python review_charts.py
       - uses: actions/upload-artifact@v4
         with:
           name: historical-workbook-analysis
