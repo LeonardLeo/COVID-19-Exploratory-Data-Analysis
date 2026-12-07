@@ -1,6 +1,6 @@
 # COVID-19 Exploratory Data Analysis
 
-I looked at how reported COVID-19 cases, deaths and government restrictions changed during the first months of 2020. I wanted to understand how the timing of restrictions compared with the rise in reported cases, and how missing reports affected comparisons between countries.
+The analysis looks at how reported COVID-19 cases, deaths and government restrictions changed during the first months of 2020. I wanted to understand how the timing of restrictions compared with the rise in reported cases, and how missing reports affected comparisons between countries.
 
 ## Cases and government restrictions
 
