@@ -12,7 +12,7 @@ python -m unittest -v test_workbook_analysis
 python workbook_analysis.py
 ```
 
-The outputs contain reporting coverage, daily policy sensitivity, rolling case-change charts and a source fingerprint. The [standalone historical dashboard](https://github.com/LeonardLeo/COVID-19-Policy-and-Outcomes-Dashboard) complements this earlier workbook snapshot. The original notebook and Python files are retained.
+The outputs contain reporting coverage, daily policy sensitivity, rolling case-change charts and a source fingerprint. The [standalone historical dashboard](https://github.com/LeonardLeo/COVID-19-Policy-and-Outcomes-Dashboard) provides an interactive view of the historical data. The notebook and Python scripts contain the supporting analysis.
 
 Reported outcomes are not current surveillance or true infection incidence. Observational policy comparisons do not establish causal effects.
 
